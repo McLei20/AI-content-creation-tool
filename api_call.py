@@ -11,18 +11,22 @@ BEFORE RUNNING:
 import requests  # Library for making HTTP requests (pip install requests)
 import json      # Library for working with JSON data
 import base64
-import sys
 import os
+import argparse
 from dotenv import load_dotenv
 
 
-# Inform user of run structure
-if len(sys.argv) < 3:
-    print("Add image path and prompt (e.g. python api_call.py 'image path' 'prompt')")
-    sys.exit()
 
-image_path = sys.argv[1]
-prompt = sys.argv[2]
+parser = argparse.ArgumentParser(description="Api call file")
+parser.add_argument("image_path", help="Image filepath")
+parser.add_argument("prompt", help="Prompt for the llm")
+parser.add_argument("output_filename", nargs="?", default="response.txt", help="LLM response output file")
+
+args = parser.parse_args()
+
+image_path = args.image_path
+prompt = args.prompt
+output_filename = args.output_filename
 
 media_list = {
     "jpg": "image/jpeg", 
@@ -33,20 +37,20 @@ ext = os.path.splitext(image_path)[1].lower().lstrip(".")
 media_type = media_list.get(ext, "unknown")
 
 # Check if file's exist
-if not os.path.exists(sys.argv[1]):
+if not os.path.exists(image_path):
     print("Image file does not exist in the path")
-    sys.exit()
+    exit()
 
 # Verifies image extension is valid
 if media_type == "unknown":
     print("Unsupported file type. Use jpg, png, or webp.")
-    sys.exit()
+    exit()
 
 # Verify api key exist
 load_dotenv()
 if not os.getenv("API_KEY"):
     print("API key not found. Create a .env file with API_KEY=your-key")
-    sys.exit()
+    exit()
 
 def encode_image(filepath):
     with open(filepath, "rb") as file:
@@ -116,7 +120,7 @@ payload = {
             },
             {
                 "type": "text",
-                "text": sys.argv[2]
+                "text": prompt
                 }
             ]
         }
@@ -159,11 +163,9 @@ def make_api_call():
         # result["content"] is a list, we want the first item's text
         ai_message = result["content"][0]["text"]
 
-        output_file = ''
-        if len(sys.argv) == 4:
-            output_file = sys.argv[3]
-        else:
-            output_file = "reponse.txt"
+        # Apply response file name
+        output_file = output_filename
+        
         
         with open(output_file, "w") as file:
             file.write(ai_message)
