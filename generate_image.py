@@ -4,6 +4,7 @@ import time
 from dotenv import load_dotenv
 import argparse
 import os
+from helper import file_check
 
 # able to load .env file
 load_dotenv()
@@ -17,27 +18,35 @@ parser.add_argument("filepath", nargs = "?", help="image filepath")
 args = parser.parse_args()
 
 with open(args.output, "r") as file:
-    prompt=file.read()
+    prompt=file.read()  
 
 model_input = {
     "prompt": prompt
 }
 
 
+
 if args.filepath:
-    if not os.path.exists(args.filepath):
-        print("Image does not exist in the file path")
+    filepath = file_check(args.filepath)
+    
+    if filepath:
+        model_input["input_image"] = open(filepath, "rb")
 
-    else:    
-        model_input["input_image"] = open(args.filepath, "rb")
+try:
+    output=replicate.run(
+        "black-forest-labs/flux-2-pro",
+        input=model_input
+    )
+except Exception as e:
+    print(f"Error: {e}")
+    exit()
 
+try:
+    response=requests.get(output)
+except requests.exceptions.ConnectionError:
+    print("Could not connect to the API. Check your internet connection.")
+    exit()
 
-output=replicate.run(
-    "black-forest-labs/flux-2-pro",
-    input=model_input
-)
-
-response=requests.get(output)
 filename=f"generated_image_{timestamp}.png"
 
 

@@ -10,12 +10,11 @@ BEFORE RUNNING:
 
 import requests  # Library for making HTTP requests (pip install requests)
 import json      # Library for working with JSON data
-import base64
 import os
 import argparse
 from dotenv import load_dotenv
-
-
+from encode_image import encode_image
+from helper import api_key_check, file_check, media_type_check
 
 parser = argparse.ArgumentParser(description="Api call file")
 parser.add_argument("image_path", help="Image filepath")
@@ -28,38 +27,18 @@ image_path = args.image_path
 prompt = args.prompt
 output_filename = args.output_filename
 
-media_list = {
-    "jpg": "image/jpeg", 
-    "png": "image/png",
-    "webp": "image/webp"}
+image = file_check(image_path)
 
-ext = os.path.splitext(image_path)[1].lower().lstrip(".")
-media_type = media_list.get(ext, "unknown")
-
-# Check if file's exist
-if not os.path.exists(image_path):
-    print("Image file does not exist in the path")
+if not image:
     exit()
 
-# Verifies image extension is valid
-if media_type == "unknown":
-    print("Unsupported file type. Use jpg, png, or webp.")
+media_type = media_type_check(image)
+
+if not media_type:
     exit()
 
-# Verify api key exist
-load_dotenv()
-if not os.getenv("API_KEY"):
-    print("API key not found. Create a .env file with API_KEY=your-key")
-    exit()
 
-def encode_image(filepath):
-    with open(filepath, "rb") as file:
-        content = file.read()
-        encode = base64.b64encode(content)
-        decode = encode.decode("utf-8")
-
-    return decode
-BASE64_IMAGE_DATA = encode_image(image_path)
+BASE64_IMAGE_DATA = encode_image(image)
 
 # =============================================================================
 # PART 1: THE API KEY
@@ -68,8 +47,10 @@ BASE64_IMAGE_DATA = encode_image(image_path)
 # NEVER share this or commit it to GitHub!
 #
 # Where to find your Anthropic key: https://console.anthropic.com/settings/keys
-api_key = os.getenv("API_KEY")  # Replace with your actual key
-
+  # Replace with your actual key
+api_key = api_key_check()
+if not api_key:
+    exit()
 # =============================================================================
 # PART 2: THE ENDPOINT (URL)
 # =============================================================================
@@ -139,11 +120,15 @@ def make_api_call():
     print(f"   Method: POST (because we're SENDING data)\n")
     
     # This is where the magic happens - we POST our data to the API
-    response = requests.post(
-        url=API_URL,        # Where to send it
-        headers=headers,    # Our credentials and metadata
-        json=payload        # The actual data (auto-converts dict to JSON)
-    )
+    try:
+        response = requests.post(
+            url=API_URL,        # Where to send it
+            headers=headers,    # Our credentials and metadata
+            json=payload        # The actual data (auto-converts dict to JSON)
+        )
+    except requests.exceptions.ConnectionError:
+        print("Could not connect to the API. Check your internet connection.")
+        exit()
     
     # ==========================================================================
     # PART 6: HANDLING THE RESPONSE

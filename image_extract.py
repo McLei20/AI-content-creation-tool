@@ -1,13 +1,7 @@
-import base64
 import sys
 import os
 import argparse
-def encode_image(filepath):
-    with open(filepath, "rb") as file:
-        content = file.read()
-        result = base64.b64encode(content)
-
-    return result
+from encode_image import encode_image
 
 parser = argparse.ArgumentParser(description="Image extractor file")
 parser.add_argument("filepath", help="Image filepath")

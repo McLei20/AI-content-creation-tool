@@ -1,0 +1,7 @@
+# Core app requirement
+requests==2.35.5
+python-dotenv==1.0.0
+
+
+# Replicate dependency
+replicate==1.0.7
