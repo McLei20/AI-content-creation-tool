@@ -1,0 +1,32 @@
+{
+    "product_shot": {
+        "outfit": "fitted white crop top and high-waisted jeans",
+        "setting": "clean white studio backdrop",
+        "accessories": "silver bracelet, small hoop earrings",
+        "shot_type": "half-body, front-facing",
+        "lighting": "bright studio lighting, soft shadows",
+        "mood": "confident, professional",
+        "background": "minimal, solid white",
+        "photography": "commercial product photography, 85mm lens, sharp focus"
+    },
+    "lifestyle": {
+        "outfit": "casual oversized sweater and leggings",
+        "setting": "cozy living room with plants and warm-toned furniture",
+        "accessories": "gold necklace, wristwatch",
+        "shot_type": "full-body, candid angle",
+        "lighting": "warm natural window light, golden hour glow",
+        "mood": "relaxed, approachable, natural",
+        "background": "blurred interior with soft bokeh",
+        "photography": "lifestyle editorial photography, 50mm lens, shallow depth of field"
+    },
+    "social_media_ad": {
+        "outfit": "trendy streetwear, graphic tee and cargo pants",
+        "setting": "urban rooftop with city skyline",
+        "accessories": "sunglasses, layered rings",
+        "shot_type": "upper-body, slightly tilted angle",
+        "lighting": "vibrant sunset backlight with warm tones",
+        "mood": "bold, energetic, eye-catching",
+        "background": "city skyline, slightly blurred",
+        "photography": "social media style, iPhone aesthetic, vibrant colors, high contrast"
+    }
+}
